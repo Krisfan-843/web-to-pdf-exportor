@@ -24,3 +24,4 @@ If future updates introduce any changes to how the Extension handles data or per
 
 ## 5. Contact
 If you have any questions about this Privacy Policy or the Extension, please contact the developer at: jiujingkrisfan@gmail.com.
+
