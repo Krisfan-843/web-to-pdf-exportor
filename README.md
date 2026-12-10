@@ -1,6 +1,6 @@
 # Web to PDF Exporter
 
-[![Chrome Web Store](https://img.shields.io/badge/Chrome_Web_Store-Install_Extension-4285F4?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/icdemfmlmldinejhhcaagppignlkploi)
+[![Chrome Web Store](https://img.shields.io/badge/Chrome_Web_Store-Install_Extension-4285F4?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/icdemfmlmldinejhhcaagpplgnlkploi)
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-34A853)](https://developer.chrome.com/docs/extensions/mv3/)
 [![Privacy](https://img.shields.io/badge/Privacy-Local_Only-lightgrey)](https://krisfan-843.github.io/web-to-pdf-exportor/)
 
@@ -10,7 +10,7 @@
 
 **Web to PDF Exporter** is a free, open-source Chrome extension (Manifest V3) that converts webpages into crisp, searchable **vector PDF** documents locally inside your browser—with no usage limits, watermarks, or external server uploads.
 
-👉 **[Install from Chrome Web Store](https://chromewebstore.google.com/detail/icdemfmlmldinejhhcaagppignlkploi)**
+👉 **[Install from Chrome Web Store](https://chromewebstore.google.com/detail/icdemfmlmldinejhhcaagpplgnlkploi)**
 
 ## Key Features
 - **True Vector PDF Rendering:** Uses Chromium's native print-to-PDF engine rather than rasterized screenshots, keeping text selectable, searchable, and sharp at any zoom level.
@@ -28,18 +28,18 @@ Because this extension requests the `debugger` permission, the full source code 
 - **Safe Local Download:** Rendered PDF data is processed via an offscreen document (`offscreen.js`) and saved directly to your computer using `chrome.downloads`.
 
 ## Installation
-1. **Recommended:** Install directly from the [Chrome Web Store](https://chromewebstore.google.com/detail/icdemfmlmldinejhhcaagppignlkploi).
+1. **Recommended:** Install directly from the [Chrome Web Store](https://chromewebstore.google.com/detail/icdemfmlmldinejhhcaagpplgnlkploi).
 2. **From Source (Developer Mode):**
-   - Clone or download this repository.
-   - Open `chrome://extensions` in Chrome and enable **Developer mode** in the top-right corner.
-   - Click **Load unpacked** and select the repository folder.
+  - Clone or download this repository.
+  - Open `chrome://extensions` in Chrome and enable **Developer mode** in the top-right corner.
+  - Click **Load unpacked** and select the repository folder.
 
 ## Project Structure
 ```text
 ├── manifest.json       # Extension configuration (Manifest V3)
 ├── background.js       # Service worker handling CDP orchestration & shortcuts
 ├── offscreen.html/js   # Offscreen document for reliable PDF blob stream handling
-├── popup.html/js       # Toolbar popup UI and export parameter controls
+├── popup.html/js     # Toolbar popup UI and export parameter controls
 ├── shared.js           # Shared configuration defaults and helper utilities
 ├── _locales/           # Multi-language i18n message bundles (11 languages)
 ├── icons/              # Extension icons
