@@ -1,0 +1,5 @@
+{
+  "extName": { "message": "Exportar a PDF" },
+  "extDescription": { "message": "Exporta páginas web como PDF vectorial de alta calidad, con modo de página completa que conserva el diseño de pantalla." },
+  "extActionTitle": { "message": "Exportar página a PDF" }
+}

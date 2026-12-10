@@ -1,0 +1,5 @@
+{
+  "extName": { "message": "Web to PDF Exporter" },
+  "extDescription": { "message": "Export web pages as high-quality vector PDFs with selectable text, or as a single full-length page that preserves the screen layout." },
+  "extActionTitle": { "message": "Export page as PDF" }
+}

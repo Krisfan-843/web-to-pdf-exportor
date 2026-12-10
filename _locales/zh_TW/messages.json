@@ -1,0 +1,5 @@
+{
+  "extName": { "message": "網頁匯出為 PDF" },
+  "extDescription": { "message": "將目前網頁高品質匯出為向量 PDF，支援單頁長圖模式與完整螢幕排版還原。" },
+  "extActionTitle": { "message": "匯出網頁為 PDF" }
+}

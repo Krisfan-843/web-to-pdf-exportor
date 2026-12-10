@@ -1,0 +1,5 @@
+{
+  "extName": { "message": "WebページをPDF出力" },
+  "extDescription": { "message": "現在のWebページを高品質なベクターPDFとして出力。画面レイアウトを維持した1ページのフルページモードにも対応。" },
+  "extActionTitle": { "message": "ページをPDFに出力" }
+}

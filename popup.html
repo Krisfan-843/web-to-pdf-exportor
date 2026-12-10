@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 290px;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", "Noto Sans Arabic", sans-serif;
+      font-size: 13px;
+      color: #1f2329;
+      background: #ffffff;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #ebedf0;
+    }
+    h1 {
+      font-size: 15px;
+      font-weight: 600;
+    }
+    #lang {
+      width: 92px;
+      padding: 2px 6px;
+      font-size: 11px;
+      border: 1px solid #d9d9d9;
+      border-radius: 4px;
+      background: #fff;
+      flex-shrink: 0;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    label { color: #4e5969; }
+    select {
+      width: 135px;
+      padding: 4px 8px;
+      border: 1px solid #d9d9d9;
+      border-radius: 4px;
+      font-size: 12px;
+      background: #fff;
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      color: #1f2329;
+      cursor: pointer;
+    }
+    .checkbox-row input { flex-shrink: 0; }
+    button {
+      width: 100%;
+      margin-top: 6px;
+      padding: 9px 12px;
+      border: none;
+      border-radius: 6px;
+      background: #1677ff;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover { background: #4096ff; }
+    button:disabled { background: #91caff; cursor: not-allowed; }
+    #status {
+      margin-top: 10px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: #4e5969;
+      word-break: break-all;
+    }
+    #status.error { color: #d93025; }
+    #status.success { color: #188038; }
+    .hint {
+      margin-top: 10px;
+      font-size: 11px;
+      line-height: 1.5;
+      color: #a0a7b3;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1 data-i18n="title">网页导出为 PDF</h1>
+    <select id="lang" aria-label="Language">
+      <option value="auto" data-i18n="langAuto">Auto</option>
+      <option value="en">English</option>
+      <option value="zh-CN">简体中文</option>
+      <option value="zh-TW">繁體中文</option>
+      <option value="ja">日本語</option>
+      <option value="ko">한국어</option>
+      <option value="es">Español</option>
+      <option value="fr">Français</option>
+      <option value="de">Deutsch</option>
+      <option value="pt">Português</option>
+      <option value="ar">العربية</option>
+    </select>
+  </div>
+
+  <label class="checkbox-row">
+    <input type="checkbox" id="singlePage" checked />
+    <span data-i18n="singlePage">网页长图模式（单页不分页，还原屏幕排版）</span>
+  </label>
+
+  <div class="row">
+    <label for="paperSize" data-i18n="paperSize">纸张尺寸</label>
+    <select id="paperSize">
+      <option value="A4" selected data-i18n="paperA4">A4 (210 × 297 mm)</option>
+      <option value="Letter" data-i18n="paperLetter">Letter (8.5 × 11 in)</option>
+      <option value="A3" data-i18n="paperA3">A3 (297 × 420 mm)</option>
+    </select>
+  </div>
+
+  <div class="row">
+    <label for="orientation" data-i18n="orientation">页面方向</label>
+    <select id="orientation">
+      <option value="portrait" selected data-i18n="portrait">纵向 (Portrait)</option>
+      <option value="landscape" data-i18n="landscape">横向 (Landscape)</option>
+    </select>
+  </div>
+
+  <div class="row">
+    <label for="margin" data-i18n="margin">页边距</label>
+    <select id="margin">
+      <option value="0.4" selected data-i18n="marginNormal">标准 (约 10 mm)</option>
+      <option value="0.2" data-i18n="marginNarrow">窄边距 (约 5 mm)</option>
+      <option value="0" data-i18n="marginNone">无边距 (0 mm)</option>
+    </select>
+  </div>
+
+  <div class="row">
+    <label for="scale" data-i18n="scale">内容缩放</label>
+    <select id="scale">
+      <option value="1" selected data-i18n="scale100">100% (原始大小)</option>
+      <option value="0.9" data-i18n="scale90">90%</option>
+      <option value="0.8" data-i18n="scale80">80%</option>
+      <option value="0.7" data-i18n="scale70">70%</option>
+      <option value="0.6" data-i18n="scale60">60% (适配宽屏)</option>
+      <option value="0.5" data-i18n="scale50">50% (适配超宽屏)</option>
+    </select>
+  </div>
+
+  <label class="checkbox-row">
+    <input type="checkbox" id="printBackground" checked />
+    <span data-i18n="printBackground">保留网页背景色与背景图片</span>
+  </label>
+
+  <label class="checkbox-row">
+    <input type="checkbox" id="saveAs" checked />
+    <span data-i18n="saveAs">导出前选择保存位置</span>
+  </label>
+
+  <label class="checkbox-row">
+    <input type="checkbox" id="headerFooter" />
+    <span data-i18n="headerFooter">页眉页脚（标题 / 页码）</span>
+  </label>
+
+  <label class="checkbox-row">
+    <input type="checkbox" id="preloadLazy" checked />
+    <span data-i18n="preloadLazy">导出前预加载懒加载内容</span>
+  </label>
+
+  <button id="exportBtn" data-i18n="exportBtn">立即生成 PDF</button>
+  <div id="status"></div>
+  <div class="hint" data-i18n="hint">快捷键 Alt+Shift+P：用上次设置直接导出</div>
+
+  <script src="shared.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
