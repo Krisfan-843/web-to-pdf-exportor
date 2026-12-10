@@ -1,6 +1,6 @@
 {
-  "extName": { "message": "网页导出为 PDF" },
-  "extDescription": { "message": "将当前网页高质量导出为矢量 PDF，支持单页长图模式与完整屏幕排版还原。" },
+  "extName": { "message": "Web to PDF - 网页转 PDF 工具（矢量 & 单页长图）" },
+  "extDescription": { "message": "一键将任意网页保存为高清 PDF！支持整页长图不分段、文字可复制搜索，原汁原味保留网页排版，免费无水印。" },
   "extActionTitle": { "message": "导出网页为 PDF" },
   "cmdExportPdf": { "message": "用上次保存的设置直接导出当前页面" }
 }

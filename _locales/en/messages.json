@@ -1,6 +1,6 @@
 {
-  "extName": { "message": "Web to PDF Exporter" },
-  "extDescription": { "message": "Export web pages as high-quality vector PDFs with selectable text, or as a single full-length page that preserves the screen layout." },
+  "extName": { "message": "Web to PDF - Webpage to Vector & Single-Page PDF" },
+  "extDescription": { "message": "Convert any webpage to a crisp, searchable vector PDF in one click. Supports continuous single-page capture & layout preservation." },
   "extActionTitle": { "message": "Export page as PDF" },
   "cmdExportPdf": { "message": "Export the current page with the last saved settings" }
 }
