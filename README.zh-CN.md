@@ -1,6 +1,6 @@
 # 网页导出为 PDF (Web to PDF Exporter)
 
-[![Chrome Web Store](https://img.shields.io/badge/Chrome_Web_Store-安装扩展程序-4285F4?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/icdemfmlmldinejhhcaagppignlkploi)
+[![Chrome Web Store](https://img.shields.io/badge/Chrome_Web_Store-安装扩展程序-4285F4?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/icdemfmlmldinejhhcaagpplgnlkploi)
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-34A853)](https://developer.chrome.com/docs/extensions/mv3/)
 [![Privacy](https://img.shields.io/badge/Privacy-纯本地运行-lightgrey)](https://krisfan-843.github.io/web-to-pdf-exportor/)
 
@@ -10,7 +10,7 @@
 
 **网页导出为 PDF（Web to PDF Exporter）** 是一款免费、开源的 Chrome 浏览器扩展（Manifest V3），可在本地将当前网页无损转换为可复制、可搜索的**矢量 PDF** 文件——无导出次数限制、无水印，且所有处理均在本地浏览器完成。
 
-👉 **[前往 Chrome 网上应用店安装](https://chromewebstore.google.com/detail/icdemfmlmldinejhhcaagppignlkploi)**
+👉 **[前往 Chrome 网上应用店安装](https://chromewebstore.google.com/detail/icdemfmlmldinejhhcaagpplgnlkploi)**
 
 ## 核心功能
 - **原生矢量 PDF 引擎：** 调用 Chromium 底层打印渲染引擎生成矢量 PDF，而非整页截图，导出的文字支持自由选中、复制与全文搜索，任意放大依然清晰。
@@ -28,7 +28,7 @@
 - **离屏安全保存：** 通过 `offscreen.js` 在本地处理二进制流并调用 `chrome.downloads` 保存 `.pdf` 文件，不读取或上传任何浏览数据。
 
 ## 安装方式
-1. **商店正式版（推荐）：** 访问 [Chrome 网上应用店详情页](https://chromewebstore.google.com/detail/icdemfmlmldinejhhcaagppignlkploi) 一键安装。
+1. **商店正式版（推荐）：** 访问 [Chrome 网上应用店详情页](https://chromewebstore.google.com/detail/icdemfmlmldinejhhcaagpplgnlkploi) 一键安装。
 2. **本地源码加载：**
    - 克隆或下载本仓库源码到本地。
    - 在 Chrome 地址栏打开 `chrome://extensions`，开启右上角的 **「开发者模式」**。
