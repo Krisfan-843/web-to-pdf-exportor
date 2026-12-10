@@ -49,6 +49,20 @@
       font-size: 12px;
       background: #fff;
     }
+    select:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    #paginatedOptions {
+      overflow: hidden;
+      max-height: 500px;
+      opacity: 1;
+      transition: max-height 0.3s ease, opacity 0.3s ease;
+    }
+    #paginatedOptions.collapsed {
+      max-height: 0;
+      opacity: 0;
+    }
     .checkbox-row {
       display: flex;
       align-items: center;
@@ -114,42 +128,44 @@
     <span data-i18n="singlePage">网页长图模式（单页不分页，还原屏幕排版）</span>
   </label>
 
-  <div class="row">
-    <label for="paperSize" data-i18n="paperSize">纸张尺寸</label>
-    <select id="paperSize">
-      <option value="A4" selected data-i18n="paperA4">A4 (210 × 297 mm)</option>
-      <option value="Letter" data-i18n="paperLetter">Letter (8.5 × 11 in)</option>
-      <option value="A3" data-i18n="paperA3">A3 (297 × 420 mm)</option>
-    </select>
-  </div>
+  <div id="paginatedOptions">
+    <div class="row">
+      <label for="paperSize" data-i18n="paperSize">纸张尺寸</label>
+      <select id="paperSize">
+        <option value="A4" selected data-i18n="paperA4">A4 (210 × 297 mm)</option>
+        <option value="Letter" data-i18n="paperLetter">Letter (8.5 × 11 in)</option>
+        <option value="A3" data-i18n="paperA3">A3 (297 × 420 mm)</option>
+      </select>
+    </div>
 
-  <div class="row">
-    <label for="orientation" data-i18n="orientation">页面方向</label>
-    <select id="orientation">
-      <option value="portrait" selected data-i18n="portrait">纵向 (Portrait)</option>
-      <option value="landscape" data-i18n="landscape">横向 (Landscape)</option>
-    </select>
-  </div>
+    <div class="row">
+      <label for="orientation" data-i18n="orientation">页面方向</label>
+      <select id="orientation">
+        <option value="portrait" selected data-i18n="portrait">纵向 (Portrait)</option>
+        <option value="landscape" data-i18n="landscape">横向 (Landscape)</option>
+      </select>
+    </div>
 
-  <div class="row">
-    <label for="margin" data-i18n="margin">页边距</label>
-    <select id="margin">
-      <option value="0.4" selected data-i18n="marginNormal">标准 (约 10 mm)</option>
-      <option value="0.2" data-i18n="marginNarrow">窄边距 (约 5 mm)</option>
-      <option value="0" data-i18n="marginNone">无边距 (0 mm)</option>
-    </select>
-  </div>
+    <div class="row">
+      <label for="margin" data-i18n="margin">页边距</label>
+      <select id="margin">
+        <option value="0.4" selected data-i18n="marginNormal">标准 (约 10 mm)</option>
+        <option value="0.2" data-i18n="marginNarrow">窄边距 (约 5 mm)</option>
+        <option value="0" data-i18n="marginNone">无边距 (0 mm)</option>
+      </select>
+    </div>
 
-  <div class="row">
-    <label for="scale" data-i18n="scale">内容缩放</label>
-    <select id="scale">
-      <option value="1" selected data-i18n="scale100">100% (原始大小)</option>
-      <option value="0.9" data-i18n="scale90">90%</option>
-      <option value="0.8" data-i18n="scale80">80%</option>
-      <option value="0.7" data-i18n="scale70">70%</option>
-      <option value="0.6" data-i18n="scale60">60% (适配宽屏)</option>
-      <option value="0.5" data-i18n="scale50">50% (适配超宽屏)</option>
-    </select>
+    <div class="row">
+      <label for="scale" data-i18n="scale">内容缩放</label>
+      <select id="scale">
+        <option value="1" selected data-i18n="scale100">100% (原始大小)</option>
+        <option value="0.9" data-i18n="scale90">90%</option>
+        <option value="0.8" data-i18n="scale80">80%</option>
+        <option value="0.7" data-i18n="scale70">70%</option>
+        <option value="0.6" data-i18n="scale60">60% (适配宽屏)</option>
+        <option value="0.5" data-i18n="scale50">50% (适配超宽屏)</option>
+      </select>
+    </div>
   </div>
 
   <label class="checkbox-row">

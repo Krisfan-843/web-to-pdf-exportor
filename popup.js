@@ -14,6 +14,16 @@ const els = {
 const exportBtn = document.getElementById("exportBtn");
 const statusEl = document.getElementById("status");
 
+const PAGINATED_KEYS = ["paperSize", "orientation", "margin", "scale"];
+const PROGRESS_KEYS = {
+  preloading: "statusPreloading",
+  preparing: "statusPreparing",
+  rendering: "statusRendering",
+  saving: "statusSaving"
+};
+
+let activeExportTabId = null;
+
 function setStatus(text, type = "") {
   statusEl.textContent = text;
   statusEl.className = type;
@@ -65,8 +75,25 @@ function applyLanguage(langPref) {
   });
 }
 
+function syncPaginatedOptions() {
+  const collapsed = els.singlePage.checked;
+  const container = document.getElementById("paginatedOptions");
+  if (container) container.classList.toggle("collapsed", collapsed);
+  PAGINATED_KEYS.forEach((key) => {
+    els[key].disabled = collapsed;
+  });
+}
+
 Object.values(els).forEach((el) => el.addEventListener("change", saveForm));
 els.lang.addEventListener("change", () => applyLanguage(currentLang()));
+els.singlePage.addEventListener("change", syncPaginatedOptions);
+
+chrome.runtime.onMessage.addListener((message) => {
+  if (!message || message.action !== "exportProgress") return;
+  if (activeExportTabId === null || message.tabId !== activeExportTabId) return;
+  const key = PROGRESS_KEYS[message.stage];
+  if (key) setStatus(t(key, currentLang()));
+});
 
 applyLanguage("auto");
 
@@ -75,6 +102,7 @@ chrome.storage.sync
   .then(({ savedForm }) => {
     applyForm(savedForm);
     applyLanguage(currentLang());
+    syncPaginatedOptions();
   })
   .catch(() => {});
 
@@ -93,6 +121,7 @@ exportBtn.addEventListener("click", async () => {
       throw new Error(t("errRestricted", currentLang()));
     }
 
+    activeExportTabId = tab.id;
     saveForm();
 
     const response = await chrome.runtime.sendMessage({
@@ -103,13 +132,20 @@ exportBtn.addEventListener("click", async () => {
     });
 
     if (response && response.success) {
-      setStatus(`${t("statusSuccess", currentLang())}${response.filename}`, "success");
+      const successText = `${t("statusSuccess", currentLang())}${response.filename}`;
+      setStatus(
+        response.autoSplit
+          ? `${t("statusSuccessAutoSplit", currentLang())}${successText}`
+          : successText,
+        "success"
+      );
     } else {
       throw new Error(response?.error || t("errExportFailed", currentLang()));
     }
   } catch (err) {
     setStatus(`${t("statusError", currentLang())}${err.message}`, "error");
   } finally {
+    activeExportTabId = null;
     exportBtn.disabled = false;
   }
 });

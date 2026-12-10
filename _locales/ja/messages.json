@@ -1,5 +1,6 @@
 {
   "extName": { "message": "WebページをPDF出力" },
   "extDescription": { "message": "現在のWebページを高品質なベクターPDFとして出力。画面レイアウトを維持した1ページのフルページモードにも対応。" },
-  "extActionTitle": { "message": "ページをPDFに出力" }
+  "extActionTitle": { "message": "ページをPDFに出力" },
+  "cmdExportPdf": { "message": "前回の設定で現在のページを直接書き出す" }
 }

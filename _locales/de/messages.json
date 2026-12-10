@@ -1,5 +1,6 @@
 {
   "extName": { "message": "Als PDF exportieren" },
   "extDescription": { "message": "Webseiten als hochwertige Vektor-PDFs exportieren – inklusive Ganzseiten-Modus, der das Bildschirm-Layout erhält." },
-  "extActionTitle": { "message": "Seite als PDF exportieren" }
+  "extActionTitle": { "message": "Seite als PDF exportieren" },
+  "cmdExportPdf": { "message": "Aktuelle Seite mit den zuletzt gespeicherten Einstellungen exportieren" }
 }

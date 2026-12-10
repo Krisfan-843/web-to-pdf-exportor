@@ -1,5 +1,6 @@
 {
   "extName": { "message": "Exportar para PDF" },
   "extDescription": { "message": "Exporte páginas da web como PDF vetorial de alta qualidade, com modo página inteira que preserva o layout da tela." },
-  "extActionTitle": { "message": "Exportar página para PDF" }
+  "extActionTitle": { "message": "Exportar página para PDF" },
+  "cmdExportPdf": { "message": "Exportar a página atual com as últimas configurações salvas" }
 }

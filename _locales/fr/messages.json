@@ -1,5 +1,6 @@
 {
   "extName": { "message": "Exporter en PDF" },
   "extDescription": { "message": "Exportez des pages web en PDF vectoriel de haute qualité, avec un mode page entière fidèle à la mise en page écran." },
-  "extActionTitle": { "message": "Exporter la page en PDF" }
+  "extActionTitle": { "message": "Exporter la page en PDF" },
+  "cmdExportPdf": { "message": "Exporter la page actuelle avec les derniers paramètres enregistrés" }
 }

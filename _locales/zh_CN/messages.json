@@ -1,5 +1,6 @@
 {
   "extName": { "message": "网页导出为 PDF" },
   "extDescription": { "message": "将当前网页高质量导出为矢量 PDF，支持单页长图模式与完整屏幕排版还原。" },
-  "extActionTitle": { "message": "导出网页为 PDF" }
+  "extActionTitle": { "message": "导出网页为 PDF" },
+  "cmdExportPdf": { "message": "用上次保存的设置直接导出当前页面" }
 }

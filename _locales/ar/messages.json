@@ -1,5 +1,6 @@
 {
   "extName": { "message": "تصدير الصفحة إلى PDF" },
   "extDescription": { "message": "صدّر صفحات الويب كملفات PDF متجهية عالية الجودة، مع وضع الصفحة الكاملة الذي يحافظ على تخطيط الشاشة." },
-  "extActionTitle": { "message": "تصدير الصفحة إلى PDF" }
+  "extActionTitle": { "message": "تصدير الصفحة إلى PDF" },
+  "cmdExportPdf": { "message": "تصدير الصفحة الحالية بالإعدادات المحفوظة الأخيرة" }
 }
