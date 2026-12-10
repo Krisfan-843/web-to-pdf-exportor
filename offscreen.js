@@ -15,16 +15,23 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.action === "createPdfBlobUrl") {
     try {
       const chunks = Array.isArray(message.chunks) ? message.chunks : [];
-      const totalLength = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
-      const bytes = new Uint8Array(totalLength);
-      let offset = 0;
+      // 不要按 Base64 字符串长度预分配 Uint8Array：那会比实际解码字节多约 1/3，
+      // 导致 Blob 尾部出现大量 0x00 并损坏 PDF 结构。直接收集每个解码后的分块。
+      const parts = [];
       for (const chunk of chunks) {
         if (!chunk) continue;
-        const decoded = decodeBase64ToBytes(chunk);
-        bytes.set(decoded, offset);
-        offset += decoded.length;
+        const data = typeof chunk === "string" ? chunk : chunk.data;
+        if (!data) continue;
+        if (typeof chunk === "object" && chunk.base64Encoded === false) {
+          parts.push(new TextEncoder().encode(data));
+        } else {
+          parts.push(decodeBase64ToBytes(data));
+        }
       }
-      const blob = new Blob([bytes], { type: "application/pdf" });
+      if (parts.length === 0) {
+        throw new Error("No PDF data chunks received");
+      }
+      const blob = new Blob(parts, { type: "application/pdf" });
       const blobUrl = URL.createObjectURL(blob);
       pdfBlobUrls.add(blobUrl);
       sendResponse({ success: true, blobUrl });

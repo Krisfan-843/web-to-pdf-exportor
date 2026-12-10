@@ -87,6 +87,9 @@ function syncPaginatedOptions() {
 Object.values(els).forEach((el) => el.addEventListener("change", saveForm));
 els.lang.addEventListener("change", () => applyLanguage(currentLang()));
 els.singlePage.addEventListener("change", syncPaginatedOptions);
+// 初始化即同步一次：HTML 默认 singlePage 勾选，配合 #paginatedOptions 默认的
+// collapsed/disabled，避免异步读取 storage 前分页选项先展开闪一下。
+syncPaginatedOptions();
 
 chrome.runtime.onMessage.addListener((message) => {
   if (!message || message.action !== "exportProgress") return;
@@ -132,11 +135,10 @@ exportBtn.addEventListener("click", async () => {
     });
 
     if (response && response.success) {
-      const successText = `${t("statusSuccess", currentLang())}${response.filename}`;
       setStatus(
         response.autoSplit
-          ? `${t("statusSuccessAutoSplit", currentLang())}${successText}`
-          : successText,
+          ? `${t("statusSuccessAutoSplit", currentLang())}${response.filename}`
+          : `${t("statusSuccess", currentLang())}${response.filename}`,
         "success"
       );
     } else {

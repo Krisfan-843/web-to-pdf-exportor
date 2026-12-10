@@ -354,14 +354,26 @@ async function handleExportPDF(tabId, tabTitle, options) {
       streamHandle = result.stream;
       while (true) {
         const chunk = await send("IO.read", { handle: streamHandle, size: 1024 * 1024 });
-        if (!chunk) break;
-        if (chunk.data) chunks.push(chunk.data);
+        // IO.read 异常时 send 返回 null：绝不静默 break，否则会导出损坏/空 PDF
+        if (!chunk) {
+          throw new Error(t("errNoPdfData", options.lang));
+        }
+        if (chunk.data) {
+          chunks.push({
+            data: chunk.data,
+            base64Encoded: chunk.base64Encoded !== false
+          });
+        }
         if (chunk.eof) break;
       }
     } else if (result.data) {
-      // 兼容未返回 stream 的情况
-      chunks.push(result.data);
-    } else {
+      // 兼容未返回 stream 的情况（保持与 offscreen.js 相同的分块结构）
+      chunks.push({
+        data: result.data,
+        base64Encoded: result.base64Encoded !== false
+      });
+    }
+    if (chunks.length === 0) {
       throw new Error(t("errNoPdfData", options.lang));
     }
 
