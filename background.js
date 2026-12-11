@@ -1,14 +1,83 @@
 importScripts("shared.js");
 
-const HEADER_TEMPLATE =
-  '<div style="width:100%;padding:0 10mm;font-size:8px;line-height:1.2;color:#86868b;display:flex;justify-content:space-between;">' +
-  '<span class="date"></span>' +
-  '<span class="title"></span></div>';
+// 页眉/页脚模板按选项动态拼装；空白一侧必须传占位标签，不能传 ""（会回退到 Chromium 默认页眉页脚）
+function buildHeaderFooterTemplates(options) {
+  const enabled = Boolean(options.headerFooter);
+  const showDate = enabled && Boolean(options.hfDate);
+  const showTitle = enabled && Boolean(options.hfTitle);
+  const showUrl = enabled && Boolean(options.hfUrl);
+  const showPageNum = enabled && Boolean(options.hfPageNum);
 
-const FOOTER_TEMPLATE =
-  '<div style="width:100%;padding:0 10mm;font-size:8px;line-height:1.2;color:#86868b;display:flex;justify-content:space-between;">' +
-  '<span class="url"></span>' +
-  '<span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>';
+  const hasHeader = showDate || showTitle;
+  const hasFooter = showUrl || showPageNum;
+
+  // 容器与文字样式：flex + 省略号，防止超长标题/链接换行或挤压页码
+  const containerStyle =
+    "width:100%;padding:0 10mm;box-sizing:border-box;font-size:8px;line-height:1.2;" +
+    "color:#86868b;display:flex;align-items:center;justify-content:space-between;gap:12px;";
+  const ellipsisStyle =
+    "overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1 1 auto;";
+  const fixedStyle = "flex:0 0 auto;white-space:nowrap;";
+
+  let headerParts = "";
+  if (showDate) headerParts += `<span class="date" style="${fixedStyle}"></span>`;
+  if (showTitle) {
+    // 同时显示日期与标题时，标题右对齐
+    const align = showDate ? "text-align:right;" : "";
+    headerParts += `<span class="title" style="${ellipsisStyle}${align}"></span>`;
+  }
+
+  let footerParts = "";
+  if (showUrl) footerParts += `<span class="url" style="${ellipsisStyle}"></span>`;
+  if (showPageNum) {
+    footerParts += `<span style="${fixedStyle}"><span class="pageNumber"></span> / <span class="totalPages"></span></span>`;
+  }
+
+  return {
+    displayHeaderFooter: hasHeader || hasFooter,
+    hasHeader,
+    hasFooter,
+    headerTemplate: hasHeader
+      ? `<div style="${containerStyle}">${headerParts}</div>`
+      : "<span></span>",
+    footerTemplate: hasFooter
+      ? `<div style="${containerStyle}">${footerParts}</div>`
+      : "<span></span>"
+  };
+}
+
+// 智能防截断：仅分页模式注入，导出结束后无条件移除，避免污染原页面
+const SMART_BREAK_STYLE_ID = "__w2p_smart_break_style__";
+const SMART_BREAK_CSS = `
+img, svg, figure, video, canvas, blockquote, pre, tr {
+  break-inside: avoid !important;
+  page-break-inside: avoid !important;
+}
+h1, h2, h3, h4, h5, h6 {
+  break-after: avoid !important;
+  page-break-after: avoid !important;
+}
+p {
+  orphans: 3 !important;
+  widows: 3 !important;
+}
+`;
+const SMART_BREAK_INJECT_SCRIPT = `(() => {
+  const ID = "${SMART_BREAK_STYLE_ID}";
+  let styleEl = document.getElementById(ID);
+  if (!styleEl) {
+    styleEl = document.createElement("style");
+    styleEl.id = ID;
+    (document.head || document.documentElement).appendChild(styleEl);
+  }
+  styleEl.textContent = ${JSON.stringify(SMART_BREAK_CSS)};
+  return true;
+})()`;
+const SMART_BREAK_CLEANUP_SCRIPT = `(() => {
+  const styleEl = document.getElementById("${SMART_BREAK_STYLE_ID}");
+  if (styleEl) styleEl.remove();
+  return true;
+})()`;
 
 // 分段滚动根容器或内部主滚动容器，触发懒加载，并恢复原始滚动位置
 const PRELOAD_SCRIPT = `(async () => {
@@ -231,15 +300,87 @@ chrome.commands.onCommand.addListener(async (command) => {
   }
 });
 
+// ---- 右键菜单 ----
+// 串行化所有 setup 调用，避免 onInstalled/onStartup/storage 并发触发时重复创建 ID
+let contextMenusSetup = Promise.resolve();
+
+function setupContextMenus(langPref = "auto") {
+  contextMenusSetup = contextMenusSetup
+    .catch(() => {})
+    .then(async () => {
+      await chrome.contextMenus.removeAll();
+      chrome.contextMenus.create({
+        id: "w2p-root",
+        title: "Web to PDF",
+        contexts: ["page"]
+      });
+      chrome.contextMenus.create({
+        id: "w2p-export-single",
+        parentId: "w2p-root",
+        title: t("ctxExportSingle", langPref),
+        contexts: ["page"]
+      });
+      chrome.contextMenus.create({
+        id: "w2p-export-paginated",
+        parentId: "w2p-root",
+        title: t("ctxExportPaginated", langPref),
+        contexts: ["page"]
+      });
+    });
+  return contextMenusSetup;
+}
+
+async function initContextMenusFromStorage() {
+  const { savedForm } = await chrome.storage.sync.get("savedForm").catch(() => ({}));
+  await setupContextMenus(savedForm?.lang || "auto");
+}
+
+chrome.runtime.onInstalled.addListener(initContextMenusFromStorage);
+chrome.runtime.onStartup.addListener(initContextMenusFromStorage);
+
+chrome.storage.onChanged.addListener((changes, areaName) => {
+  if (areaName !== "sync" || !changes.savedForm) return;
+  const oldLang = changes.savedForm.oldValue?.lang || "auto";
+  const newLang = changes.savedForm.newValue?.lang || "auto";
+  if (newLang !== oldLang) {
+    setupContextMenus(newLang).catch(() => {});
+  }
+});
+
+chrome.contextMenus.onClicked.addListener(async (info, tab) => {
+  const id = info.menuItemId;
+  if (id !== "w2p-export-single" && id !== "w2p-export-paginated") return;
+  if (!tab || !tab.id) return;
+
+  if (!tab.url || RESTRICTED_URL.test(tab.url)) {
+    flashBadge(tab.id, "!", "#d93025");
+    return;
+  }
+
+  const { savedForm } = await chrome.storage.sync.get("savedForm").catch(() => ({}));
+  // 仅本次导出覆盖单页开关，不改动保存到 storage 的默认值
+  const options = formToOptions(savedForm);
+  options.singlePage = id === "w2p-export-single";
+
+  try {
+    await handleExportPDF(tab.id, tab.title, options);
+  } catch (err) {
+    flashBadge(tab.id, "!", "#d93025");
+    console.warn("[Web to PDF] 右键菜单导出失败：", err.message);
+  }
+});
+
 async function handleExportPDF(tabId, tabTitle, options) {
   if (exportingTabs.has(tabId)) {
     throw new Error(t("errBusy", options.lang));
   }
 
+  const hf = buildHeaderFooterTemplates(options);
   const debuggee = { tabId };
   let attached = false;
   let singlePagePrepared = false;
   let metricsOverridden = false;
+  let smartBreakInjected = false;
   let streamHandle = null;
   let blobUrl = null;
   let autoSplit = false;
@@ -300,43 +441,54 @@ async function handleExportPDF(tabId, tabTitle, options) {
         returnByValue: true
       });
 
-      const vMargin = options.headerFooter ? 0.35 : 0;
-      const rawPaperHeight = fullHeight / 96 + vMargin * 2 + 0.3;
+      const vMarginTop = hf.hasHeader ? 0.35 : 0;
+      const vMarginBottom = hf.hasFooter ? 0.35 : 0;
+      const rawPaperHeight = fullHeight / 96 + vMarginTop + vMarginBottom + 0.3;
       autoSplit = rawPaperHeight > MAX_SINGLE_PAGE_INCHES;
 
       printParams = {
         landscape: false,
-        displayHeaderFooter: options.headerFooter,
+        displayHeaderFooter: hf.displayHeaderFooter,
         printBackground: options.printBackground,
         scale: 1,
         paperWidth: finalMetrics.width / 96,
         paperHeight: autoSplit ? MAX_SINGLE_PAGE_INCHES : rawPaperHeight,
-        marginTop: vMargin,
-        marginBottom: vMargin,
+        marginTop: vMarginTop,
+        marginBottom: vMarginBottom,
         marginLeft: 0,
         marginRight: 0,
         preferCSSPageSize: false
       };
     } else {
-      const margin = options.headerFooter ? Math.max(options.margin, 0.35) : options.margin;
+      const marginTop = hf.hasHeader ? Math.max(options.margin, 0.35) : options.margin;
+      const marginBottom = hf.hasFooter ? Math.max(options.margin, 0.35) : options.margin;
       printParams = {
         landscape: options.landscape,
-        displayHeaderFooter: options.headerFooter,
+        displayHeaderFooter: hf.displayHeaderFooter,
         printBackground: options.printBackground,
         scale: options.scale,
         paperWidth: options.paperWidth,
         paperHeight: options.paperHeight,
-        marginTop: margin,
-        marginBottom: margin,
-        marginLeft: margin,
-        marginRight: margin,
+        marginTop,
+        marginBottom,
+        marginLeft: options.margin,
+        marginRight: options.margin,
         preferCSSPageSize: false
       };
     }
 
-    if (options.headerFooter) {
-      printParams.headerTemplate = HEADER_TEMPLATE;
-      printParams.footerTemplate = FOOTER_TEMPLATE;
+    if (hf.displayHeaderFooter) {
+      printParams.headerTemplate = hf.headerTemplate;
+      printParams.footerTemplate = hf.footerTemplate;
+    }
+
+    // 智能防截断只在分页模式生效；注入样式后再调用 Page.printToPDF
+    if (!options.singlePage && options.smartPageBreak) {
+      await send("Runtime.evaluate", {
+        expression: SMART_BREAK_INJECT_SCRIPT,
+        returnByValue: true
+      });
+      smartBreakInjected = true;
     }
 
     pushProgress(tabId, "rendering");
@@ -420,6 +572,9 @@ async function handleExportPDF(tabId, tabTitle, options) {
     }
     if (singlePagePrepared) {
       await send("Runtime.evaluate", { expression: CLEANUP_SINGLE_PAGE_SCRIPT, returnByValue: true });
+    }
+    if (smartBreakInjected) {
+      await send("Runtime.evaluate", { expression: SMART_BREAK_CLEANUP_SCRIPT, returnByValue: true });
     }
     if (metricsOverridden) {
       await send("Emulation.clearDeviceMetricsOverride");

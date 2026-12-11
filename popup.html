@@ -63,6 +63,21 @@
       max-height: 0;
       opacity: 0;
     }
+    #headerFooterOptions {
+      overflow: hidden;
+      max-height: 200px;
+      opacity: 1;
+      transition: max-height 0.3s ease, opacity 0.3s ease;
+      padding-inline-start: 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 10px;
+    }
+    #headerFooterOptions.collapsed {
+      max-height: 0;
+      opacity: 0;
+    }
+    #headerFooterOptions .checkbox-row { margin-bottom: 0; }
     .checkbox-row {
       display: flex;
       align-items: center;
@@ -166,6 +181,11 @@
         <option value="0.5" data-i18n="scale50">50% (适配超宽屏)</option>
       </select>
     </div>
+
+    <label class="checkbox-row">
+      <input type="checkbox" id="smartPageBreak" checked disabled />
+      <span data-i18n="smartPageBreak">智能防截断（避免图片/代码被分页切断）</span>
+    </label>
   </div>
 
   <label class="checkbox-row">
@@ -180,8 +200,27 @@
 
   <label class="checkbox-row">
     <input type="checkbox" id="headerFooter" />
-    <span data-i18n="headerFooter">页眉页脚（标题 / 页码）</span>
+    <span data-i18n="headerFooter">页眉与页脚</span>
   </label>
+
+  <div id="headerFooterOptions" class="collapsed">
+    <label class="checkbox-row">
+      <input type="checkbox" id="hfDate" checked disabled />
+      <span data-i18n="hfDate">导出日期</span>
+    </label>
+    <label class="checkbox-row">
+      <input type="checkbox" id="hfTitle" checked disabled />
+      <span data-i18n="hfTitle">网页标题</span>
+    </label>
+    <label class="checkbox-row">
+      <input type="checkbox" id="hfUrl" checked disabled />
+      <span data-i18n="hfUrl">原文链接</span>
+    </label>
+    <label class="checkbox-row">
+      <input type="checkbox" id="hfPageNum" checked disabled />
+      <span data-i18n="hfPageNum">页码</span>
+    </label>
+  </div>
 
   <label class="checkbox-row">
     <input type="checkbox" id="preloadLazy" checked />
