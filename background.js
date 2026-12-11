@@ -243,7 +243,45 @@ const MEASURE_PAGE_SCRIPT = `(() => {
     maxHeight = Math.max(maxHeight, el.clientHeight || 0, el.scrollHeight || 0);
   }
 
-  return { width: maxWidth, height: maxHeight };
+  // 测量真实可见内容的底部，裁掉文末纯空白 padding（如 Notion 的 padding-bottom:30vh），
+  // 防止它把页面推过 190in 上限而误触发 autoSplit 并溢出成空白第 2 页。
+  const scrollY = window.scrollY || 0;
+  let contentBottom = 0;
+  const isVisible = (el) => {
+    const cs = getComputedStyle(el);
+    return cs.display !== "none" && cs.visibility !== "hidden" && cs.opacity !== "0";
+  };
+  if (body) {
+    const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    let node;
+    while ((node = walker.nextNode())) {
+      if (!node.nodeValue || !/\\S/.test(node.nodeValue)) continue;
+      const parent = node.parentElement;
+      if (!parent) continue;
+      const tag = parent.tagName;
+      if (tag === "SCRIPT" || tag === "STYLE" || tag === "NOSCRIPT" || tag === "TEMPLATE") continue;
+      if (parent.closest('[data-w2p-fixed="1"]')) continue;
+      if (!isVisible(parent)) continue;
+      range.selectNodeContents(node);
+      const rect = range.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        contentBottom = Math.max(contentBottom, rect.bottom + scrollY);
+      }
+    }
+    const visualSelector = "img, svg, canvas, video, iframe, hr, table, input, textarea, select, button, figure, picture";
+    for (const el of body.querySelectorAll(visualSelector)) {
+      if (el.closest('[data-w2p-fixed="1"]')) continue;
+      if (!isVisible(el)) continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) continue;
+      contentBottom = Math.max(contentBottom, rect.bottom + scrollY);
+    }
+  }
+  const effectiveHeight = contentBottom > 0
+    ? Math.min(maxHeight, Math.ceil(contentBottom + 48))
+    : maxHeight;
+  return { width: maxWidth, height: effectiveHeight };
 })()`;
 
 // 第二阶段：根据最终页面高度，将全高固定侧边栏拉伸至页面底部
@@ -687,7 +725,12 @@ chrome.downloads.onChanged.addListener((delta) => {
   const blobUrl = downloadBlobUrls.get(delta.id);
   if (blobUrl) {
     downloadBlobUrls.delete(delta.id);
-    revokePdfBlobUrl(blobUrl);
+    if (state === "interrupted") {
+      revokePdfBlobUrl(blobUrl);
+    } else {
+      // 大体积 PDF 落盘收尾时立即释放 blobUrl 在 Windows 下偶发句柄竞争，延迟 1 秒
+      setTimeout(() => revokePdfBlobUrl(blobUrl), 1000);
+    }
   }
 });
 
