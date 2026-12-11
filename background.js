@@ -136,6 +136,10 @@ const PRELOAD_SCRIPT = `(async () => {
 
 // 第一阶段：归零滚动、解锁内部容器、标记固定/粘性定位元素并测量宽高
 const PREPARE_SINGLE_PAGE_SCRIPT = `(() => {
+  // 在注入样式/改动 DOM 前锁定原始视口宽度，避免解锁祖先后屏幕外浮层把 scrollWidth 撑大
+  const baseWidth = Math.max(window.innerWidth, document.documentElement.clientWidth || 0);
+  window.__w2pBaseWidth = baseWidth;
+
   if (typeof window.__w2pSavedScrollY !== "number") {
     window.__w2pSavedScrollY = window.scrollY || document.documentElement.scrollTop || 0;
   }
@@ -153,10 +157,11 @@ const PREPARE_SINGLE_PAGE_SCRIPT = `(() => {
         overflow: visible !important;
         position: relative !important;
       }
-      [data-w2p-unlocked="1"] {
+      [data-w2p-unlocked="1"], [data-w2p-unlocked-ancestor="1"] {
         height: auto !important;
         max-height: none !important;
-        overflow: visible !important;
+        overflow-y: visible !important;
+        overflow-x: clip !important;
         contain: none !important;
       }
       [data-w2p-unlocked-pos="1"] {
@@ -220,12 +225,17 @@ const PREPARE_SINGLE_PAGE_SCRIPT = `(() => {
     }
   }
 
-  // 解锁滚动容器的所有祖先：Notion 外层框架带 overflow:hidden / height:100% / inset 定位，
+  // 仅解锁主滚动容器的祖先：Notion 外层框架带 overflow:hidden / height:100% / inset 定位，
   // 打印时按一页纸高度裁切，需连同祖先一起放开，否则第 2 页内容丢失。
-  for (const scroller of document.querySelectorAll('[data-w2p-unlocked="1"]')) {
-    let cur = scroller.parentElement;
-    while (cur && cur !== document.documentElement) {
-      if (cur !== document.body) cur.setAttribute("data-w2p-unlocked", "1");
+  // 用独立属性标记祖先，不复用 data-w2p-unlocked，避免把屏幕外浮层也暴露出来撑宽页面。
+  let mainScroller = null;
+  for (const el of document.querySelectorAll('[data-w2p-unlocked="1"]')) {
+    if (!mainScroller || el.scrollHeight > mainScroller.scrollHeight) mainScroller = el;
+  }
+  if (mainScroller) {
+    let cur = mainScroller.parentElement;
+    while (cur && cur !== document.body && cur !== document.documentElement) {
+      cur.setAttribute("data-w2p-unlocked-ancestor", "1");
       const pos = getComputedStyle(cur).position;
       if (pos === "absolute" || pos === "fixed") cur.setAttribute("data-w2p-unlocked-pos", "1");
       cur = cur.parentElement;
@@ -234,12 +244,11 @@ const PREPARE_SINGLE_PAGE_SCRIPT = `(() => {
 
   const doc = document.documentElement;
   const body = document.body;
-  let maxWidth = window.innerWidth;
+  const maxWidth = baseWidth;
   let maxHeight = vh;
 
   const candidates = [doc, body, ...document.querySelectorAll('[data-w2p-unlocked="1"], main, #application, #wrapper, #main, #content')].filter(Boolean);
   for (const el of candidates) {
-    maxWidth = Math.max(maxWidth, el.clientWidth || 0, el.scrollWidth || 0);
     maxHeight = Math.max(maxHeight, el.clientHeight || 0, el.scrollHeight || 0);
   }
 
@@ -250,12 +259,11 @@ const PREPARE_SINGLE_PAGE_SCRIPT = `(() => {
 const MEASURE_PAGE_SCRIPT = `(() => {
   const doc = document.documentElement;
   const body = document.body;
-  let maxWidth = window.innerWidth;
+  const maxWidth = window.__w2pBaseWidth || window.innerWidth;
   let maxHeight = window.innerHeight;
 
   const candidates = [doc, body, ...document.querySelectorAll('[data-w2p-unlocked="1"], main, #application, #wrapper, #main, #content')].filter(Boolean);
   for (const el of candidates) {
-    maxWidth = Math.max(maxWidth, el.clientWidth || 0, el.scrollWidth || 0);
     maxHeight = Math.max(maxHeight, el.clientHeight || 0, el.scrollHeight || 0);
   }
 
@@ -350,6 +358,7 @@ const CLEANUP_SINGLE_PAGE_SCRIPT = `(() => {
   const s2 = document.getElementById("__w2p_single_page_height__");
   if (s2) s2.remove();
   document.querySelectorAll("[data-w2p-unlocked]").forEach((el) => el.removeAttribute("data-w2p-unlocked"));
+  document.querySelectorAll("[data-w2p-unlocked-ancestor]").forEach((el) => el.removeAttribute("data-w2p-unlocked-ancestor"));
   document.querySelectorAll("[data-w2p-unlocked-pos]").forEach((el) => el.removeAttribute("data-w2p-unlocked-pos"));
   document.querySelectorAll("[data-w2p-fixed]").forEach((el) => el.removeAttribute("data-w2p-fixed"));
   document.querySelectorAll("[data-w2p-fixed-sidebar]").forEach((el) => el.removeAttribute("data-w2p-fixed-sidebar"));
@@ -362,6 +371,7 @@ const CLEANUP_SINGLE_PAGE_SCRIPT = `(() => {
     }
     delete window.__w2pSavedInlineStyles;
   }
+  delete window.__w2pBaseWidth;
   if (typeof window.__w2pSavedScrollY === "number") {
     window.scrollTo({ top: window.__w2pSavedScrollY, left: 0, behavior: "instant" });
     delete window.__w2pSavedScrollY;
@@ -545,11 +555,16 @@ async function handleExportPDF(tabId, tabTitle, options) {
 
       const vMarginTop = hf.hasHeader ? 0.35 : 0;
       const vMarginBottom = hf.hasFooter ? 0.35 : 0;
+      // 先定义 bodyInches/usableMax/pagesNeeded，再据此计算每页高度与页数，
+      // 使自动分段时内容均分到各页，最后一页不再残留大段空白。
+      const bodyInches = fullHeight / 96;
+      const usableMax = MAX_SINGLE_PAGE_INCHES - vMarginTop - vMarginBottom;
       // 用不含 0.3 缓冲的真实内容高度判断是否超限，避免临界值被误判为自动分段
-      const contentInches = fullHeight / 96 + vMarginTop + vMarginBottom;
+      const contentInches = bodyInches + vMarginTop + vMarginBottom;
       autoSplit = contentInches > MAX_SINGLE_PAGE_INCHES;
+      const pagesNeeded = autoSplit ? Math.ceil(bodyInches / usableMax) : 1;
       const paperHeight = autoSplit
-        ? MAX_SINGLE_PAGE_INCHES
+        ? Math.min(bodyInches / pagesNeeded + vMarginTop + vMarginBottom + 0.3, MAX_SINGLE_PAGE_INCHES)
         : Math.min(contentInches + 0.3, MAX_SINGLE_PAGE_INCHES);
 
       printParams = {
@@ -567,14 +582,8 @@ async function handleExportPDF(tabId, tabTitle, options) {
       };
 
       // 单页未超限时锁定只打印第 1 页，杜绝 1px 舍入误差导致的多余空白页；
-      // 自动分段时按真实内容高度限定页数，防止真正的尾部空白页。
-      if (!autoSplit) {
-        printParams.pageRanges = "1";
-      } else {
-        const usablePerPage = MAX_SINGLE_PAGE_INCHES - vMarginTop - vMarginBottom;
-        const pagesNeeded = Math.max(1, Math.ceil((fullHeight / 96) / usablePerPage));
-        printParams.pageRanges = `1-${pagesNeeded}`;
-      }
+      // 自动分段时按均分后的页数限定页码范围，防止真正的尾部空白页。
+      printParams.pageRanges = autoSplit ? `1-${pagesNeeded}` : "1";
     } else {
       const marginTop = hf.hasHeader ? Math.max(options.margin, 0.35) : options.margin;
       const marginBottom = hf.hasFooter ? Math.max(options.margin, 0.35) : options.margin;
