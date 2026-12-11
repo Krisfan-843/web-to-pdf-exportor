@@ -171,9 +171,29 @@ const PREPARE_SINGLE_PAGE_SCRIPT = `(() => {
   const vh = window.innerHeight;
   const minContainerHeight = vh * 0.35;
 
+  // 冻结 vh 驱动的间距/高度：视口马上会被拉高到 16000px，若不锁定，
+  // padding-bottom:30vh / min-height:100vh 会膨胀成数千像素的纯空白尾部。
+  // 仅在 window 上不存在时初始化，避免重复 PREPARE 覆盖已保存的原值。
+  const savedStyles = Array.isArray(window.__w2pSavedInlineStyles)
+    ? window.__w2pSavedInlineStyles
+    : (window.__w2pSavedInlineStyles = []);
+  const lockProp = (el, prop, value) => {
+    savedStyles.push({
+      el,
+      prop,
+      value: el.style.getPropertyValue(prop),
+      priority: el.style.getPropertyPriority(prop)
+    });
+    el.style.setProperty(prop, value, "important");
+  };
+
   for (const el of document.querySelectorAll("*")) {
     if (el === document.documentElement || el === document.body) continue;
     const cs = getComputedStyle(el);
+
+    if (parseFloat(cs.paddingBottom) >= 40) lockProp(el, "padding-bottom", cs.paddingBottom);
+    if (parseFloat(cs.paddingTop) >= 40) lockProp(el, "padding-top", cs.paddingTop);
+    if (parseFloat(cs.minHeight) >= vh * 0.5) lockProp(el, "min-height", cs.minHeight);
 
     const hasInnerScroll =
       (cs.overflowY === "auto" || cs.overflowY === "scroll" || cs.overflowY === "hidden") &&
@@ -229,6 +249,8 @@ const MEASURE_PAGE_SCRIPT = `(() => {
 // 第二阶段：根据最终页面高度，将全高固定侧边栏拉伸至页面底部
 function buildStretchSidebarScript(fullHeight) {
   return `(() => {
+    // 没有全高固定侧边栏时不要强行撑高 html/body，否则会在单页末尾多出空白页
+    if (!document.querySelector('[data-w2p-fixed-sidebar="1"]')) return false;
     const HEIGHT_STYLE_ID = "__w2p_single_page_height__";
     let styleEl = document.getElementById(HEIGHT_STYLE_ID);
     if (!styleEl) {
@@ -260,6 +282,14 @@ const CLEANUP_SINGLE_PAGE_SCRIPT = `(() => {
   document.querySelectorAll("[data-w2p-fixed]").forEach((el) => el.removeAttribute("data-w2p-fixed"));
   document.querySelectorAll("[data-w2p-fixed-sidebar]").forEach((el) => el.removeAttribute("data-w2p-fixed-sidebar"));
   document.querySelectorAll("[data-w2p-sticky]").forEach((el) => el.removeAttribute("data-w2p-sticky"));
+  if (Array.isArray(window.__w2pSavedInlineStyles)) {
+    for (const { el, prop, value, priority } of window.__w2pSavedInlineStyles) {
+      if (!el) continue;
+      if (value) el.style.setProperty(prop, value, priority);
+      else el.style.removeProperty(prop);
+    }
+    delete window.__w2pSavedInlineStyles;
+  }
   if (typeof window.__w2pSavedScrollY === "number") {
     window.scrollTo({ top: window.__w2pSavedScrollY, left: 0, behavior: "instant" });
     delete window.__w2pSavedScrollY;
@@ -443,8 +473,12 @@ async function handleExportPDF(tabId, tabTitle, options) {
 
       const vMarginTop = hf.hasHeader ? 0.35 : 0;
       const vMarginBottom = hf.hasFooter ? 0.35 : 0;
-      const rawPaperHeight = fullHeight / 96 + vMarginTop + vMarginBottom + 0.3;
-      autoSplit = rawPaperHeight > MAX_SINGLE_PAGE_INCHES;
+      // 用不含 0.3 缓冲的真实内容高度判断是否超限，避免临界值被误判为自动分段
+      const contentInches = fullHeight / 96 + vMarginTop + vMarginBottom;
+      autoSplit = contentInches > MAX_SINGLE_PAGE_INCHES;
+      const paperHeight = autoSplit
+        ? MAX_SINGLE_PAGE_INCHES
+        : Math.min(contentInches + 0.3, MAX_SINGLE_PAGE_INCHES);
 
       printParams = {
         landscape: false,
@@ -452,7 +486,7 @@ async function handleExportPDF(tabId, tabTitle, options) {
         printBackground: options.printBackground,
         scale: 1,
         paperWidth: finalMetrics.width / 96,
-        paperHeight: autoSplit ? MAX_SINGLE_PAGE_INCHES : rawPaperHeight,
+        paperHeight,
         marginTop: vMarginTop,
         marginBottom: vMarginBottom,
         marginLeft: 0,
@@ -475,6 +509,11 @@ async function handleExportPDF(tabId, tabTitle, options) {
         marginRight: options.margin,
         preferCSSPageSize: false
       };
+    }
+
+    // 单页未超限时锁定只打印第 1 页，杜绝 1px 舍入误差导致的多余空白页
+    if (options.singlePage && !autoSplit) {
+      printParams.pageRanges = "1";
     }
 
     if (hf.displayHeaderFooter) {
