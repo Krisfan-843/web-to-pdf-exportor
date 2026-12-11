@@ -157,6 +157,10 @@ const PREPARE_SINGLE_PAGE_SCRIPT = `(() => {
         height: auto !important;
         max-height: none !important;
         overflow: visible !important;
+        contain: none !important;
+      }
+      [data-w2p-unlocked-pos="1"] {
+        bottom: auto !important;
       }
       [data-w2p-fixed="1"] {
         position: absolute !important;
@@ -213,6 +217,18 @@ const PREPARE_SINGLE_PAGE_SCRIPT = `(() => {
       }
     } else if (cs.position === "sticky") {
       el.setAttribute("data-w2p-sticky", "1");
+    }
+  }
+
+  // 解锁滚动容器的所有祖先：Notion 外层框架带 overflow:hidden / height:100% / inset 定位，
+  // 打印时按一页纸高度裁切，需连同祖先一起放开，否则第 2 页内容丢失。
+  for (const scroller of document.querySelectorAll('[data-w2p-unlocked="1"]')) {
+    let cur = scroller.parentElement;
+    while (cur && cur !== document.documentElement) {
+      if (cur !== document.body) cur.setAttribute("data-w2p-unlocked", "1");
+      const pos = getComputedStyle(cur).position;
+      if (pos === "absolute" || pos === "fixed") cur.setAttribute("data-w2p-unlocked-pos", "1");
+      cur = cur.parentElement;
     }
   }
 
@@ -334,6 +350,7 @@ const CLEANUP_SINGLE_PAGE_SCRIPT = `(() => {
   const s2 = document.getElementById("__w2p_single_page_height__");
   if (s2) s2.remove();
   document.querySelectorAll("[data-w2p-unlocked]").forEach((el) => el.removeAttribute("data-w2p-unlocked"));
+  document.querySelectorAll("[data-w2p-unlocked-pos]").forEach((el) => el.removeAttribute("data-w2p-unlocked-pos"));
   document.querySelectorAll("[data-w2p-fixed]").forEach((el) => el.removeAttribute("data-w2p-fixed"));
   document.querySelectorAll("[data-w2p-fixed-sidebar]").forEach((el) => el.removeAttribute("data-w2p-fixed-sidebar"));
   document.querySelectorAll("[data-w2p-sticky]").forEach((el) => el.removeAttribute("data-w2p-sticky"));
@@ -549,20 +566,15 @@ async function handleExportPDF(tabId, tabTitle, options) {
         preferCSSPageSize: false
       };
 
-      // 单页未超限时锁定只打印第 1 页，杜绝 1px 舍入误差导致的多余空白页
+      // 单页未超限时锁定只打印第 1 页，杜绝 1px 舍入误差导致的多余空白页；
+      // 自动分段时按真实内容高度限定页数，防止真正的尾部空白页。
       if (!autoSplit) {
         printParams.pageRanges = "1";
+      } else {
+        const usablePerPage = MAX_SINGLE_PAGE_INCHES - vMarginTop - vMarginBottom;
+        const pagesNeeded = Math.max(1, Math.ceil((fullHeight / 96) / usablePerPage));
+        printParams.pageRanges = `1-${pagesNeeded}`;
       }
-
-      console.log("[Web to PDF] singlePage metrics:", {
-        rawHeight: finalMetrics.rawHeight,
-        contentBottom: finalMetrics.contentBottom,
-        fullHeight,
-        contentInches: Number(contentInches.toFixed(2)),
-        autoSplit,
-        paperHeight: Number(paperHeight.toFixed(2)),
-        pageRanges: printParams.pageRanges || "all"
-      });
     } else {
       const marginTop = hf.hasHeader ? Math.max(options.margin, 0.35) : options.margin;
       const marginBottom = hf.hasFooter ? Math.max(options.margin, 0.35) : options.margin;
