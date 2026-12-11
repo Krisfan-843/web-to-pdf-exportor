@@ -67,7 +67,8 @@
       overflow: hidden;
       max-height: 200px;
       opacity: 1;
-      transition: max-height 0.3s ease, opacity 0.3s ease;
+      transition: max-height 0.3s ease, opacity 0.3s ease, margin-bottom 0.3s ease;
+      margin-bottom: 10px;
       padding-inline-start: 20px;
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -76,6 +77,7 @@
     #headerFooterOptions.collapsed {
       max-height: 0;
       opacity: 0;
+      margin-bottom: 0;
     }
     #headerFooterOptions .checkbox-row { margin-bottom: 0; }
     .checkbox-row {
