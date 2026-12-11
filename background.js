@@ -251,6 +251,23 @@ const MEASURE_PAGE_SCRIPT = `(() => {
     const cs = getComputedStyle(el);
     return cs.display !== "none" && cs.visibility !== "hidden" && cs.opacity !== "0";
   };
+  // 过滤脱离文档流的悬浮层/角标：标记过的固定元素、fixed/sticky，以及小型 absolute 组件
+  // （如 Notion 右下角 ? / AI 按钮），避免它们把 contentBottom 拉到文末空白容器底部。
+  const isFloatingOverlay = (el) => {
+    let cur = el;
+    while (cur && cur !== body && cur !== doc) {
+      if (cur.getAttribute && cur.getAttribute("data-w2p-fixed") === "1") return true;
+      const cs = getComputedStyle(cur);
+      if (cs.position === "fixed" || cs.position === "sticky") return true;
+      if (cs.position === "absolute") {
+        const r = cur.getBoundingClientRect();
+        // 忽略脱离文档流的小型悬浮按钮/角标（如 Notion 右下角 ? / AI 按钮）
+        if (r.width <= 200 && r.height <= 200) return true;
+      }
+      cur = cur.parentElement;
+    }
+    return false;
+  };
   if (body) {
     const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
     const range = document.createRange();
@@ -261,7 +278,7 @@ const MEASURE_PAGE_SCRIPT = `(() => {
       if (!parent) continue;
       const tag = parent.tagName;
       if (tag === "SCRIPT" || tag === "STYLE" || tag === "NOSCRIPT" || tag === "TEMPLATE") continue;
-      if (parent.closest('[data-w2p-fixed="1"]')) continue;
+      if (isFloatingOverlay(parent)) continue;
       if (!isVisible(parent)) continue;
       range.selectNodeContents(node);
       const rect = range.getBoundingClientRect();
@@ -271,7 +288,7 @@ const MEASURE_PAGE_SCRIPT = `(() => {
     }
     const visualSelector = "img, svg, canvas, video, iframe, hr, table, input, textarea, select, button, figure, picture";
     for (const el of body.querySelectorAll(visualSelector)) {
-      if (el.closest('[data-w2p-fixed="1"]')) continue;
+      if (isFloatingOverlay(el)) continue;
       if (!isVisible(el)) continue;
       const rect = el.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) continue;
@@ -281,7 +298,7 @@ const MEASURE_PAGE_SCRIPT = `(() => {
   const effectiveHeight = contentBottom > 0
     ? Math.min(maxHeight, Math.ceil(contentBottom + 48))
     : maxHeight;
-  return { width: maxWidth, height: effectiveHeight };
+  return { width: maxWidth, height: effectiveHeight, rawHeight: maxHeight, contentBottom: Math.ceil(contentBottom) };
 })()`;
 
 // 第二阶段：根据最终页面高度，将全高固定侧边栏拉伸至页面底部
@@ -531,6 +548,21 @@ async function handleExportPDF(tabId, tabTitle, options) {
         marginRight: 0,
         preferCSSPageSize: false
       };
+
+      // 单页未超限时锁定只打印第 1 页，杜绝 1px 舍入误差导致的多余空白页
+      if (!autoSplit) {
+        printParams.pageRanges = "1";
+      }
+
+      console.log("[Web to PDF] singlePage metrics:", {
+        rawHeight: finalMetrics.rawHeight,
+        contentBottom: finalMetrics.contentBottom,
+        fullHeight,
+        contentInches: Number(contentInches.toFixed(2)),
+        autoSplit,
+        paperHeight: Number(paperHeight.toFixed(2)),
+        pageRanges: printParams.pageRanges || "all"
+      });
     } else {
       const marginTop = hf.hasHeader ? Math.max(options.margin, 0.35) : options.margin;
       const marginBottom = hf.hasFooter ? Math.max(options.margin, 0.35) : options.margin;
@@ -547,11 +579,6 @@ async function handleExportPDF(tabId, tabTitle, options) {
         marginRight: options.margin,
         preferCSSPageSize: false
       };
-    }
-
-    // 单页未超限时锁定只打印第 1 页，杜绝 1px 舍入误差导致的多余空白页
-    if (options.singlePage && !autoSplit) {
-      printParams.pageRanges = "1";
     }
 
     if (hf.displayHeaderFooter) {
