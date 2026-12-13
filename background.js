@@ -160,8 +160,7 @@ const PREPARE_SINGLE_PAGE_SCRIPT = `(() => {
       [data-w2p-unlocked="1"], [data-w2p-unlocked-ancestor="1"] {
         height: auto !important;
         max-height: none !important;
-        overflow-y: visible !important;
-        overflow-x: clip !important;
+        overflow: visible !important;
         contain: none !important;
       }
       [data-w2p-unlocked-pos="1"] {
