@@ -359,12 +359,36 @@ function buildStretchSidebarScript(fullHeight) {
   })()`;
 }
 
+// 单页未超限时将 html/body 裁切到测量高度，防止 Flex/Grid 主布局容器因底部空白内边距超出纸高
+// 而被 Chromium 打印分页引擎整体推到第 2 页（进而被 pageRanges:"1" 截断成空白正文）
+function buildSinglePageClipScript(fullHeight) {
+  return `(() => {
+    const CLIP_STYLE_ID = "__w2p_single_page_clip__";
+    let styleEl = document.getElementById(CLIP_STYLE_ID);
+    if (!styleEl) {
+      styleEl = document.createElement("style");
+      styleEl.id = CLIP_STYLE_ID;
+      document.head.appendChild(styleEl);
+    }
+    styleEl.textContent = \`
+      html, body {
+        max-height: ${fullHeight}px !important;
+        overflow: hidden !important;
+        box-sizing: border-box !important;
+      }
+    \`;
+    return true;
+  })()`;
+}
+
 // 导出完成后恢复页面原有样式与滚动位置
 const CLEANUP_SINGLE_PAGE_SCRIPT = `(() => {
   const s1 = document.getElementById("__w2p_single_page_style__");
   if (s1) s1.remove();
   const s2 = document.getElementById("__w2p_single_page_height__");
   if (s2) s2.remove();
+  const s3 = document.getElementById("__w2p_single_page_clip__");
+  if (s3) s3.remove();
   document.querySelectorAll("[data-w2p-unlocked]").forEach((el) => el.removeAttribute("data-w2p-unlocked"));
   document.querySelectorAll("[data-w2p-unlocked-ancestor]").forEach((el) => el.removeAttribute("data-w2p-unlocked-ancestor"));
   document.querySelectorAll("[data-w2p-unlocked-pos]").forEach((el) => el.removeAttribute("data-w2p-unlocked-pos"));
@@ -578,6 +602,13 @@ async function handleExportPDF(tabId, tabTitle, options) {
       const paperHeight = autoSplit
         ? Math.min(bodyInches / pagesNeeded + vMarginTop + vMarginBottom + 0.3, MAX_SINGLE_PAGE_INCHES)
         : Math.min(contentInches + 0.3, MAX_SINGLE_PAGE_INCHES);
+
+      if (!autoSplit) {
+        await send("Runtime.evaluate", {
+          expression: buildSinglePageClipScript(fullHeight),
+          returnByValue: true
+        });
+      }
 
       printParams = {
         landscape: false,
