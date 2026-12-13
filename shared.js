@@ -1,7 +1,8 @@
 const PAPER_SIZES = {
   A4: { width: 8.27, height: 11.69 },
   Letter: { width: 8.5, height: 11.0 },
-  A3: { width: 11.69, height: 16.54 }
+  A3: { width: 11.69, height: 16.54 },
+  Legal: { width: 8.5, height: 14.0 }
 };
 
 // PDF 规范与 Chromium 打印内核的单页高度安全上限（英寸）
@@ -27,7 +28,7 @@ const DEFAULT_FORM = {
 
 const RESTRICTED_URL = /^(chrome|edge|about|devtools|chrome-extension|chrome-search|chrome-untrusted):\/\//i;
 
-const SUPPORTED_LANGS = ["en", "zh-CN", "zh-TW", "ja", "ko", "es", "fr", "de", "pt", "ar"];
+const SUPPORTED_LANGS = ["en", "zh-CN", "zh-TW", "ja", "ko", "es", "fr", "de", "pt", "ru", "ar"];
 
 const I18N = {
   en: {
@@ -38,6 +39,7 @@ const I18N = {
     paperA4: "A4 (210 × 297 mm)",
     paperLetter: "Letter (8.5 × 11 in)",
     paperA3: "A3 (297 × 420 mm)",
+    paperLegal: "Legal (8.5 × 14 in)",
     orientation: "Orientation",
     portrait: "Portrait",
     landscape: "Landscape",
@@ -90,6 +92,7 @@ const I18N = {
     paperA4: "A4 (210 × 297 mm)",
     paperLetter: "Letter (8.5 × 11 in)",
     paperA3: "A3 (297 × 420 mm)",
+    paperLegal: "Legal (8.5 × 14 in)",
     orientation: "页面方向",
     portrait: "纵向 (Portrait)",
     landscape: "横向 (Landscape)",
@@ -142,6 +145,7 @@ const I18N = {
     paperA4: "A4 (210 × 297 mm)",
     paperLetter: "Letter (8.5 × 11 in)",
     paperA3: "A3 (297 × 420 mm)",
+    paperLegal: "Legal (8.5 × 14 in)",
     orientation: "頁面方向",
     portrait: "直向 (Portrait)",
     landscape: "橫向 (Landscape)",
@@ -194,6 +198,7 @@ const I18N = {
     paperA4: "A4 (210 × 297 mm)",
     paperLetter: "Letter (8.5 × 11 in)",
     paperA3: "A3 (297 × 420 mm)",
+    paperLegal: "Legal (8.5 × 14 in)",
     orientation: "印刷の向き",
     portrait: "縦 (Portrait)",
     landscape: "横 (Landscape)",
@@ -246,6 +251,7 @@ const I18N = {
     paperA4: "A4 (210 × 297 mm)",
     paperLetter: "Letter (8.5 × 11 in)",
     paperA3: "A3 (297 × 420 mm)",
+    paperLegal: "Legal (8.5 × 14 in)",
     orientation: "용지 방향",
     portrait: "세로 (Portrait)",
     landscape: "가로 (Landscape)",
@@ -298,6 +304,7 @@ const I18N = {
     paperA4: "A4 (210 × 297 mm)",
     paperLetter: "Carta (8.5 × 11 in)",
     paperA3: "A3 (297 × 420 mm)",
+    paperLegal: "Legal (8.5 × 14 in)",
     orientation: "Orientación",
     portrait: "Vertical",
     landscape: "Horizontal",
@@ -350,6 +357,7 @@ const I18N = {
     paperA4: "A4 (210 × 297 mm)",
     paperLetter: "Lettre US (8.5 × 11 in)",
     paperA3: "A3 (297 × 420 mm)",
+    paperLegal: "Legal (8.5 × 14 in)",
     orientation: "Orientation",
     portrait: "Portrait",
     landscape: "Paysage",
@@ -402,6 +410,7 @@ const I18N = {
     paperA4: "A4 (210 × 297 mm)",
     paperLetter: "Letter (8.5 × 11 in)",
     paperA3: "A3 (297 × 420 mm)",
+    paperLegal: "Legal (8.5 × 14 in)",
     orientation: "Ausrichtung",
     portrait: "Hochformat",
     landscape: "Querformat",
@@ -454,6 +463,7 @@ const I18N = {
     paperA4: "A4 (210 × 297 mm)",
     paperLetter: "Carta (8.5 × 11 in)",
     paperA3: "A3 (297 × 420 mm)",
+    paperLegal: "Legal (8.5 × 14 in)",
     orientation: "Orientação",
     portrait: "Retrato",
     landscape: "Paisagem",
@@ -498,6 +508,59 @@ const I18N = {
     errTabClosed: "A aba foi fechada. Exportação cancelada.",
     errAttachFailed: "Falha ao conectar depurador: "
   },
+  ru: {
+    title: "Экспорт веб-страницы в PDF",
+    langAuto: "Авто",
+    singlePage: "Режим длинной страницы (одна страница, сохранение вёрстки)",
+    paperSize: "Формат бумаги",
+    paperA4: "A4 (210 × 297 mm)",
+    paperLetter: "Letter (8.5 × 11 in)",
+    paperA3: "A3 (297 × 420 mm)",
+    paperLegal: "Legal (8.5 × 14 in)",
+    orientation: "Ориентация",
+    portrait: "Книжная (Portrait)",
+    landscape: "Альбомная (Landscape)",
+    margin: "Поля",
+    marginNormal: "Обычные (~10 мм)",
+    marginNarrow: "Узкие (~5 мм)",
+    marginNone: "Нет (0 мм)",
+    scale: "Масштаб",
+    scale100: "100% (Оригинал)",
+    scale90: "90%",
+    scale80: "80%",
+    scale70: "70%",
+    scale60: "60% (Широкий экран)",
+    scale50: "50% (Ультраширокий экран)",
+    printBackground: "Печатать фоновые цвета и изображения",
+    saveAs: "Запрашивать место сохранения перед экспортом",
+    headerFooter: "Верхний и нижний колонтитулы",
+    smartPageBreak: "Умные разрывы страниц (избегать разрыва изображений/кода)",
+    hfDate: "Дата экспорта",
+    hfTitle: "Заголовок страницы",
+    hfUrl: "URL страницы",
+    hfPageNum: "Номер страницы",
+    ctxExportSingle: "Экспорт в одностраничный PDF",
+    ctxExportPaginated: "Экспорт в многостраничный PDF",
+    preloadLazy: "Предзагружать отложенно загружаемое содержимое",
+    exportBtn: "Создать PDF",
+    hint: "Горячая клавиша Alt+Shift+P: быстрый экспорт с сохранёнными настройками",
+    statusRendering: "Создание векторного PDF, пожалуйста, подождите...",
+    statusPreloading: "Предзагрузка содержимого страницы...",
+    statusPreparing: "Подготовка вёрстки длинной страницы...",
+    statusSaving: "Сохранение PDF...",
+    statusSuccessAutoSplit: "Экспортировано (автоматическое разделение из-за длины страницы): ",
+    statusSuccess: "Экспортировано: ",
+    statusError: "Ошибка: ",
+    errNoTab: "Активная вкладка не найдена.",
+    errRestricted: "Внутренние страницы браузера не поддерживаются.",
+    errBusy: "Эта вкладка уже экспортируется, пожалуйста, подождите.",
+    errNoPdfData: "Не удалось получить корректный поток данных PDF.",
+    errExportFailed: "Ошибка экспорта",
+    errDebuggerOccupied: "Отладчик занят (закройте DevTools и попробуйте снова).",
+    errPageProtected: "Эту страницу нельзя экспортировать (например, защищённую страницу).",
+    errTabClosed: "Целевая вкладка закрыта. Экспорт прерван.",
+    errAttachFailed: "Не удалось подключить отладчик: "
+  },
   ar: {
     title: "تصدير الصفحة إلى PDF",
     langAuto: "تلقائي",
@@ -506,6 +569,7 @@ const I18N = {
     paperA4: "A4 (210 × 297 mm)",
     paperLetter: "Letter (8.5 × 11 in)",
     paperA3: "A3 (297 × 420 mm)",
+    paperLegal: "Legal (8.5 × 14 in)",
     orientation: "الاتجاه",
     portrait: "عمودي",
     landscape: "أفقي",
