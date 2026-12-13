@@ -216,7 +216,16 @@ const PREPARE_SINGLE_PAGE_SCRIPT = `(() => {
       const rect = el.getBoundingClientRect();
       el.setAttribute("data-w2p-fixed", "1");
       // 识别贴顶且占满屏高的固定侧边栏（如 Canvas 左侧深色导航栏）
-      if (rect.height >= vh * 0.85 && rect.top <= 10) {
+      // 同时要求可见且宽度符合侧边栏特征，避免把隐藏全屏上传层/滚动条标记层误判为侧边栏
+      const isVisibleFixed =
+        cs.display !== "none" && cs.visibility !== "hidden" && parseFloat(cs.opacity) > 0;
+      if (
+        isVisibleFixed &&
+        rect.height >= vh * 0.85 &&
+        rect.top <= 10 &&
+        rect.width >= 32 &&
+        rect.width <= baseWidth * 0.35
+      ) {
         el.setAttribute("data-w2p-fixed-sidebar", "1");
       }
     } else if (cs.position === "sticky") {
@@ -251,7 +260,7 @@ const PREPARE_SINGLE_PAGE_SCRIPT = `(() => {
     maxHeight = Math.max(maxHeight, el.clientHeight || 0, el.scrollHeight || 0);
   }
 
-  return { width: maxWidth, height: maxHeight };
+  return { width: maxWidth, height: maxHeight, hasUnlockedScroller: Boolean(mainScroller) };
 })()`;
 
 // 第二阶段（轻量）：视口撑高后仅测量候选元素宽高，不再遍历全量 DOM
@@ -530,14 +539,18 @@ async function handleExportPDF(tabId, tabTitle, options) {
       });
       const metrics = prepRes?.result?.value || { width: 1280, height: 1600 };
 
-      const emulatedHeight = Math.min(Math.ceil(metrics.height), 16000);
-      await send("Emulation.setDeviceMetricsOverride", {
-        width: Math.ceil(metrics.width),
-        height: emulatedHeight,
-        deviceScaleFactor: 1,
-        mobile: false
-      });
-      metricsOverridden = true;
+      // 仅当存在内部滚动容器时才撑高模拟视口；标准整页滚动网页（如 GitHub）
+      // 无需 override，直接按原视口测量并打印，避免排版被撑高后错乱。
+      if (metrics.hasUnlockedScroller) {
+        const emulatedHeight = Math.min(Math.ceil(metrics.height), 16000);
+        await send("Emulation.setDeviceMetricsOverride", {
+          width: Math.ceil(metrics.width),
+          height: emulatedHeight,
+          deviceScaleFactor: 1,
+          mobile: false
+        });
+        metricsOverridden = true;
+      }
 
       const measureRes = await send("Runtime.evaluate", {
         expression: MEASURE_PAGE_SCRIPT,
