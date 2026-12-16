@@ -54,6 +54,12 @@ export function findChrome() {
 export async function launchExtension() {
   const executablePath = findChrome();
   const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), "w2p-profile-"));
+  // Ubuntu 24.04 (GitHub Actions ubuntu-latest) AppArmor restricts unprivileged
+  // user namespaces for newly downloaded Chrome for Testing binaries.
+  const ciLinuxArgs =
+    process.platform === "linux" && process.env.CI
+      ? ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"]
+      : [];
   const browser = await puppeteer.launch({
     executablePath,
     headless: true,
@@ -64,7 +70,8 @@ export async function launchExtension() {
       "--no-first-run",
       "--no-default-browser-check",
       "--disable-component-update",
-      "--disable-background-networking"
+      "--disable-background-networking",
+      ...ciLinuxArgs
     ]
   });
 
