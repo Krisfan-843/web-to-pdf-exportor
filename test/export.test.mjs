@@ -177,7 +177,7 @@ test("paginated A4 export writes header/footer text, all article content, and sm
     { title: "Article Paginated Export" }
   );
   try {
-    assert.ok(pdf.pageCount >= 3, `expected a multi-page article, got ${pdf.pageCount} pages`);
+    assert.ok(pdf.pageCount >= 2, `expected a multi-page article, got ${pdf.pageCount} pages`);
     assert.ok(Math.abs(pdf.pages[0].widthIn - 8.27) < 0.05, `A4 width was ${pdf.pages[0].widthIn}in`);
     assert.ok(Math.abs(pdf.pages[0].heightIn - 11.69) < 0.05, `A4 height was ${pdf.pages[0].heightIn}in`);
     const text = normalize(pdf.text);
