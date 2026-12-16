@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Large image fixture</title>
+  <style>
+    @page { margin: 0; }
+    html, body { margin: 0; padding: 0; }
+    figure {
+      box-sizing: border-box;
+      height: 80in;
+      margin: 0;
+      padding: 0.25in;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      background: #f8fafc;
+    }
+    img { display: block; width: 100%; height: calc(100% - 40px); object-fit: fill; }
+    figcaption {
+      height: 40px;
+      font: 700 24px/40px Arial, sans-serif;
+      color: #0f172a;
+    }
+  </style>
+</head>
+<body>
+  <figure>
+    <img alt="Large gradient one" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='800'%20height='600'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%230ea5e9'/%3E%3Cstop%20offset='1'%20stop-color='%231e3a8a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width='800'%20height='600'%20fill='url(%23g)'/%3E%3Ccircle%20cx='640'%20cy='120'%20r='80'%20fill='%23fde047'/%3E%3C/svg%3E" />
+    <figcaption>LARGE IMAGE ONE</figcaption>
+  </figure>
+  <figure>
+    <img alt="Large gradient two" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='800'%20height='600'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='1'%20y1='0'%20x2='0'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%23f97316'/%3E%3Cstop%20offset='1'%20stop-color='%237c2d12'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width='800'%20height='600'%20fill='url(%23g)'/%3E%3Ccircle%20cx='160'%20cy='480'%20r='90'%20fill='%23fef08a'/%3E%3C/svg%3E" />
+    <figcaption>LARGE IMAGE TWO</figcaption>
+  </figure>
+  <figure>
+    <img alt="Large gradient three" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='800'%20height='600'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='1'%20x2='1'%20y2='0'%3E%3Cstop%20offset='0'%20stop-color='%2310b981'/%3E%3Cstop%20offset='1'%20stop-color='%23115e59'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width='800'%20height='600'%20fill='url(%23g)'/%3E%3Ccircle%20cx='400'%20cy='300'%20r='120'%20fill='%23a7f3d0'/%3E%3C/svg%3E" />
+    <figcaption>LARGE IMAGE THREE</figcaption>
+  </figure>
+</body>
+</html>

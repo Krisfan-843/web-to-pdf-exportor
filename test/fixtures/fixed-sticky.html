@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Fixed and Sticky Fixture</title>
+  <style>
+    html, body { margin: 0; padding: 0; }
+    body { font: 22px/1.5 Arial, sans-serif; }
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      height: 64px;
+      padding: 16px 24px;
+      box-sizing: border-box;
+      color: #fff;
+      background: #202124;
+    }
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 10;
+      width: 200px;
+      height: 100vh;
+      padding: 72px 16px 16px;
+      box-sizing: border-box;
+      color: #fff;
+      background: #12355b;
+    }
+    main { margin-left: 220px; padding: 88px 32px 32px; }
+    h2 {
+      position: sticky;
+      top: 0;
+      margin: 0 0 16px;
+      padding: 12px 0;
+      background: #fff;
+      color: #12355b;
+    }
+    .spacer {
+      height: 1700px;
+      padding: 24px;
+      box-sizing: border-box;
+      background: linear-gradient(180deg, #f1f3f4, #e8f0fe);
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">FIXED TOPBAR</div>
+  <aside class="sidebar">FIXED SIDEBAR</aside>
+  <main>
+    <h2 class="section-title">STICKY SECTION</h2>
+    <div class="spacer"></div>
+    <p>FIXED STICKY CONTENT END</p>
+  </main>
+</body>
+</html>

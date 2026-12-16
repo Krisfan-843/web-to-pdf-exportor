@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Viewport Gap via Custom Property Fixture</title>
+  <style>
+    html, body { margin: 0; padding: 0; }
+    body { font: 20px/1.2 sans-serif; }
+    .wrap {
+      --gap-vh: 20vh;
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-vh);
+    }
+    .top { height: 400px; padding: 20px; background: #dde; }
+    .mid { height: 1200px; padding: 20px; background: #eef; }
+    .foot { height: 200px; padding: 20px; background: #efe; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">GAP-TOP</div>
+    <div class="mid">GAP-MIDDLE</div>
+    <div class="foot">GAP-FOOTER-END</div>
+  </div>
+</body>
+</html>

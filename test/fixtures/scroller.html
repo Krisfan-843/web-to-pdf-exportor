@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Inner Scroller Fixture</title>
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+    .app {
+      box-sizing: border-box;
+      height: 600px;
+      overflow-y: auto;
+      background: #f8f9fa;
+      font: 22px/1.5 Arial, sans-serif;
+    }
+    .content {
+      box-sizing: border-box;
+      height: 2400px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(180deg, #eef5ff, #fff4e5);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="content">
+      <div>SCROLLER TOP</div>
+      <div>SCROLLER MIDDLE</div>
+      <div>SCROLLER BOTTOM</div>
+    </div>
+  </div>
+  <script>
+    document.querySelector(".app").scrollTop = 900;
+  </script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Pseudo Element Viewport Unit Fixture</title>
+  <style>
+    html, body { margin: 0; padding: 0; }
+    body { font: 20px/1.2 sans-serif; }
+    .hero::before { content: ""; display: block; height: 100vh; }
+    .hero { background: #dde; }
+    .mid { height: 2200px; padding: 20px; background: linear-gradient(#fff, #eef); }
+    .foot { height: 200px; padding: 20px; background: #efe; }
+  </style>
+</head>
+<body>
+  <div class="hero">HERO-PSEUDO-100VH</div>
+  <div class="mid">MIDDLE-PSEUDO</div>
+  <div class="foot">FOOTER-PSEUDO-END</div>
+</body>
+</html>

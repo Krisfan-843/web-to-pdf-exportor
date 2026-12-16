@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Unbreakable Cards Fixture</title>
+  <style>
+    html, body { margin: 0; padding: 0; }
+    .card {
+      box-sizing: border-box;
+      height: 80in;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      font: 700 48px Arial, sans-serif;
+      color: #fff;
+    }
+    .card:nth-child(1) { background: #0b5fff; }
+    .card:nth-child(2) { background: #188038; }
+    .card:nth-child(3) { background: #c5221f; }
+  </style>
+</head>
+<body>
+  <section class="card">CARD ONE</section>
+  <section class="card">CARD TWO</section>
+  <section class="card">CARD THREE</section>
+</body>
+</html>

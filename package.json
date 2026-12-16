@@ -1,0 +1,16 @@
+{
+  "name": "web-to-pdf-exporter",
+  "version": "1.4.0",
+  "private": true,
+  "description": "Chrome extension that exports webpages as vector PDFs; test tooling only.",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "lint": "node scripts/check.mjs",
+    "pack": "node scripts/pack.mjs",
+    "test:install-browser": "browsers install chrome@stable --path .cache/chrome"
+  },
+  "devDependencies": {
+    "pdfjs-dist": "^5.4.54",
+    "puppeteer-core": "^24.31.0"
+  }
+}

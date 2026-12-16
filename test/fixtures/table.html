@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Long table fixture</title>
+  <style>
+    @page { margin: 0; }
+    html, body { margin: 0; padding: 0; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    tr { break-inside: avoid; page-break-inside: avoid; }
+    td {
+      height: 80in;
+      padding: 24px;
+      vertical-align: top;
+      border: 2px solid #075985;
+      font: 700 40px/1.1 Arial, sans-serif;
+      color: #0c4a6e;
+    }
+    .one { background: #e0f2fe; }
+    .two { background: #bae6fd; }
+    .three { background: #7dd3fc; }
+  </style>
+</head>
+<body>
+  <table>
+    <tbody>
+      <tr><td class="one">TABLE ROW ONE</td></tr>
+      <tr><td class="two">TABLE ROW TWO</td></tr>
+      <tr><td class="three">TABLE ROW THREE</td></tr>
+    </tbody>
+  </table>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Adopted Style Sheet Viewport Height Fixture</title>
+  <style>
+    html, body { margin: 0; padding: 0; }
+    body { font: 20px/1.2 sans-serif; }
+    .hero { background: #dde; }
+  </style>
+</head>
+<body>
+  <div class="hero">HERO-ADOPTED-100VH</div>
+  <div class="mid">MIDDLE-ADOPTED</div>
+  <div class="foot">FOOTER-ADOPTED-END</div>
+  <script>
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(
+      ".hero { height: 100vh; display: flex; align-items: center; justify-content: center; }" +
+      ".mid { height: 2200px; padding: 20px; background: linear-gradient(#fff, #eef); }" +
+      ".foot { height: 200px; padding: 20px; background: #efe; }"
+    );
+    document.adoptedStyleSheets = [sheet];
+  </script>
+</body>
+</html>

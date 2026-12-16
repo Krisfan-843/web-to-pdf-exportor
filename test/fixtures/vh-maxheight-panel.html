@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Viewport Max Height Panel Fixture</title>
+  <style>
+    html, body { margin: 0; padding: 0; }
+    body { font: 20px/1.2 sans-serif; }
+    .top { height: 400px; padding: 20px; background: #dde; }
+    .panel { max-height: 100vh; overflow: auto; padding: 20px; background: #fee; }
+    .panel .inner { height: 1400px; }
+    .foot { height: 200px; padding: 20px; background: #efe; }
+  </style>
+</head>
+<body>
+  <div class="top">TOP-CONTENT</div>
+  <div class="panel"><div class="inner">PANEL-CONTENT</div></div>
+  <div class="foot">FOOTER-END-MARK</div>
+</body>
+</html>

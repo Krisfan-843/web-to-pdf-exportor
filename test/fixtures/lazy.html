@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Lazy Image Fixture</title>
+  <style>
+    html, body { margin: 0; padding: 0; }
+    body { font: 22px/1.5 Arial, sans-serif; }
+    .top { height: 64px; padding: 20px; background: #e8f0fe; }
+    .spacer { height: 2100px; background: linear-gradient(180deg, #fff, #eef5ff); }
+    .lazy-wrap { padding: 24px 40px; background: #fff4e5; }
+    img { display: block; width: 320px; height: 120px; }
+    .bottom { height: 64px; padding: 20px; background: #e6f4ea; }
+  </style>
+</head>
+<body>
+  <div class="top">LAZY FIXTURE TOP</div>
+  <div class="spacer"></div>
+  <div class="lazy-wrap">
+    <img
+      id="lazy-image"
+      loading="lazy"
+      alt="Lazy red rectangle"
+      src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAFgwJ/lK3vNwAAAABJRU5ErkJggg=="
+    />
+  </div>
+  <div class="bottom">LAZY FIXTURE BOTTOM</div>
+</body>
+</html>
